@@ -13,29 +13,30 @@
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/site.css">
 </head>
-<body>
+<body data-page="home">
 <canvas id="bg" aria-hidden="true"></canvas>
 <a class="skip" href="#main">Skip to content</a>
 <header>
-  <a class="brand" href="index.html"><img src="assets/avatar.webp" alt="" width="44" height="44">Aishu Tanaki</a>
-  <nav aria-label="Pages"><a href="index.html" aria-current="page">Home</a><a href="about/index.html">About me</a><a href="servers/index.html">Servers</a></nav>
+  <a class="brand" href="index.html"><img src="assets/avatar.webp" alt="" width="44" height="44" data-img="brand.avatar"><span data-text="brand.name">Aishu Tanaki</span></a>
+  <nav aria-label="Pages"><a href="index.html" aria-current="page">Home</a><a href="about/index.html">About me</a><a href="servers/index.html">Servers</a><a href="servers/index.html#message">Message</a></nav>
 </header>
 <main id="main">
 <section class="card hero tl">
-  <img src="assets/avatar.webp" alt="Aishu's avatar, an anime character with spiky blue hair" width="416" height="416">
+  <img src="assets/avatar.webp" alt="Aishu's avatar, an anime character with spiky blue hair" width="416" height="416" data-img="brand.avatar">
   <div>
-    <h1>Hi, I'm <mark>Aishu</mark>! <span class="spark"></span></h1>
-    <p>I make Discord bots and the websites that go with them. Moderation, tickets, storefronts, and the small things people ask for at 1am.</p>
-    <a class="btn" href="about/index.html">About me</a><a class="btn blue" href="servers/index.html">Join my servers</a>
+    <h1><span data-text="home.hero.greeting">Hi, I'm</span> <mark data-text="home.hero.name">Aishu</mark>! <span class="spark"></span></h1>
+    <p data-text="home.hero.intro">I make Discord bots and the websites that go with them. Moderation, tickets, storefronts, and the small things people ask for at 1am.</p>
+    <a class="btn" href="about/index.html" data-text="home.hero.cta1.label" data-href="home.hero.cta1.href">About me</a><a class="btn blue" href="servers/index.html" data-text="home.hero.cta2.label" data-href="home.hero.cta2.href">Join my servers</a>
   </div>
 </section>
-<div class="grid">
+<div class="grid" id="home-cards" data-render="home-cards">
   <a class="card tr" href="about/index.html"><h2>About me</h2><p>Who I am, what I code in, what I'm learning.</p><span class="go">Read more &rarr;</span></a>
   <a class="card tl" href="about/index.html#journey"><h2>My journey</h2><p>The stores and teams I started and worked with.</p><span class="go">See the timeline &rarr;</span></a>
   <a class="card tr" href="servers/index.html"><h2>My servers</h2><p>Where to hang out, and where to ask me for a bot or a site.</p><span class="go">Come say hi &rarr;</span></a>
 </div>
 </main>
-<footer>Made by hand by Aishu, 2026. <span class="spark"></span></footer>
+<footer><span data-text="footer">Made by hand by Aishu, 2026.</span> <span class="spark"></span></footer>
+<script src="js/content.js" defer></script>
 <script src="js/bg.js" defer></script>
 </body>
 </html>

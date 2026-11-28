@@ -1,0 +1,10 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# local tooling
+node_modules/
+.netlify/
+.vercel/
+.DS_Store

@@ -1,0 +1,172 @@
+{
+  "version": 1,
+  "brand": {
+    "name": "Aishu Tanaki",
+    "avatar": "assets/avatar.webp",
+    "ogImage": "assets/avatar-og.jpg"
+  },
+  "footer": "Made by hand by Aishu, 2026.",
+  "seo": {
+    "home": {
+      "title": "Aishu Tanaki: Discord bots and websites",
+      "description": "Aishu makes Discord bots for communities and stores, and the websites that go with them."
+    },
+    "about": {
+      "title": "About me · Aishu Tanaki",
+      "description": "About Aishu: what I code in, which languages I speak, and where I've worked."
+    },
+    "servers": {
+      "title": "Servers · Aishu Tanaki",
+      "description": "Join Aishu Studio or Aishu Playground on Discord, and ask for a bot or a website."
+    }
+  },
+  "home": {
+    "hero": {
+      "greeting": "Hi, I'm",
+      "name": "Aishu",
+      "intro": "I make Discord bots and the websites that go with them. Moderation, tickets, storefronts, and the small things people ask for at 1am.",
+      "cta1": {
+        "label": "About me",
+        "href": "about/index.html"
+      },
+      "cta2": {
+        "label": "Join my servers",
+        "href": "servers/index.html"
+      }
+    },
+    "cards": [
+      {
+        "title": "About me",
+        "text": "Who I am, what I code in, what I'm learning.",
+        "linkLabel": "Read more →",
+        "href": "about/index.html"
+      },
+      {
+        "title": "My journey",
+        "text": "The stores and teams I started and worked with.",
+        "linkLabel": "See the timeline →",
+        "href": "about/index.html#journey"
+      },
+      {
+        "title": "My servers",
+        "text": "Where to hang out, and where to ask me for a bot or a site.",
+        "linkLabel": "Come say hi →",
+        "href": "servers/index.html"
+      }
+    ]
+  },
+  "about": {
+    "introTitle": "Hello, I'm Aishu!",
+    "paragraphs": [
+      "I build Discord bots for communities and stores, and websites to go with them. Mostly that means moderation, tickets, storefronts, and the small things people ask for at 1am.",
+      "I speak Indonesian and English, and I'm still learning Tagalog. I'm also setting up my PC for Roblox Studio, so games are on the list.",
+      "I'm on WIB time and I reply most evenings."
+    ],
+    "skills": {
+      "title": "I code in",
+      "items": [
+        {
+          "name": "HTML",
+          "note": "pages"
+        },
+        {
+          "name": "CSS",
+          "note": "style"
+        },
+        {
+          "name": "Python",
+          "note": "bots"
+        },
+        {
+          "name": "JavaScript",
+          "note": "logic"
+        },
+        {
+          "name": "React.js",
+          "note": "apps"
+        }
+      ]
+    },
+    "languages": {
+      "title": "I speak",
+      "items": [
+        {
+          "name": "Indonesian",
+          "note": "native"
+        },
+        {
+          "name": "English",
+          "note": "fluent"
+        },
+        {
+          "name": "Tagalog",
+          "note": "still learning"
+        }
+      ]
+    },
+    "journey": {
+      "title": "My journey",
+      "intro": "There's more, but I can only show proof for four, so these are the four.",
+      "items": [
+        {
+          "role": "Founder",
+          "detail": "Solid Penuh Ratman Store. Started it and ran it for almost two years.",
+          "duration": "1y 8m"
+        },
+        {
+          "role": "Co-founder",
+          "detail": "Harbid Store. Helped start and run the store.",
+          "duration": "3m"
+        },
+        {
+          "role": "Manager and developer",
+          "detail": "Zyre Bot Development. Led and built Discord bots as part of the team.",
+          "duration": "1m"
+        },
+        {
+          "role": "Founder",
+          "detail": "Aishu Studio. A Discord community and project I started in November 2026.",
+          "duration": "2w"
+        },
+        {
+          "role": "More work",
+          "detail": "There's more, but I can't show proof for it.",
+          "duration": "locked"
+        }
+      ]
+    }
+  },
+  "servers": {
+    "joinLabel": "Join the server →",
+    "items": [
+      {
+        "name": "Aishu Studio",
+        "description": "My project server. Where bot builds and site work get planned. Founded November 2026.",
+        "invite": "https://discord.gg/W8ZvuqHXSt",
+        "badge": "assets/guild-studio-64.webp",
+        "visible": true
+      },
+      {
+        "name": "Aishu Playground",
+        "description": "A social community where we talk and play together. Started August 2026.",
+        "invite": "https://discord.gg/tb8ExDW9Qe",
+        "badge": "assets/guild-playground-64.webp",
+        "visible": true
+      }
+    ],
+    "contact": {
+      "title": "Want a bot or a site?",
+      "text": "Join Aishu Playground and send me a message. Tell me what you need and what it should do, and I'll tell you what's possible.",
+      "button": "Message me on Discord",
+      "discord": "https://discord.gg/tb8ExDW9Qe"
+    }
+  },
+  "message": {
+    "title": "Send me a message",
+    "text": "Not on Discord, or prefer to write it here? Leave a message and I'll get it. One message per minute, please.",
+    "button": "Send message",
+    "success": "Sent! Thanks, I'll read it soon.",
+    "error": "Couldn't send it. Try again in a moment, or message me on Discord.",
+    "discordLabel": "Or message me on Discord"
+  }
+}

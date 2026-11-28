@@ -1,78 +1,388 @@
 <!doctype html>
-<html lang="en">
+<html lang="id">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="blob" content="">
-<title>Private room</title>
+<title>Panel · Aishu</title>
+<link rel="icon" href="../../assets/avatar.webp">
 <link rel="stylesheet" href="../../css/fonts.css">
 <link rel="stylesheet" href="../../css/site.css">
+<link rel="stylesheet" href="../../css/admin.css">
 </head>
-<body>
-<main id="main" style="padding-top:3rem">
-  <!-- Not locked yet: this is what the page looks like until you run the lock step below. -->
-  <section class="card tl" id="setup" hidden>
-    <h2>Not locked yet</h2>
-    <p><b>Anyone can open this page until you lock it.</b> Pick a passphrase only you know, write what goes inside, and download the locked page. Then replace this file with it and deploy again.</p>
-    <form id="lock">
-      <label for="pw">Passphrase (12+ characters, never stored anywhere)</label>
-      <input id="pw" type="password" autocomplete="new-password" minlength="12" required>
-      <label for="txt">What goes inside (plain text)</label>
-      <textarea id="txt" rows="6" maxlength="20000" required></textarea>
-      <button class="btn" type="submit">Make the locked page</button>
-      <p id="msg1" role="status"></p>
-    </form>
-  </section>
-  <section class="card tr" id="door" hidden>
-    <h2>Private room <span class="spark"></span></h2>
-    <p>This room is only for Aishu.</p>
-    <form id="open">
-      <label for="pw2">Passphrase</label>
-      <input id="pw2" type="password" autocomplete="current-password" required>
-      <button class="btn" type="submit">Open</button>
-      <p id="msg2" role="status"></p>
-    </form>
-  </section>
-  <section class="card tl" id="inside" hidden><h2>Welcome back!</h2><div id="body" style="white-space:pre-wrap"></div></section>
-</main>
-<script>
-/* The content is AES-256-GCM encrypted in this file (key from the passphrase via PBKDF2-SHA256, 600k rounds).
-   The passphrase is never in the code. Static hosting has no login, so this is a locked box, not an account:
-   someone can still try passwords offline, which is why the passphrase must be long. */
-const $ = (id) => document.getElementById(id);
-const blob = document.querySelector('meta[name="blob"]').content;
-const enc = new TextEncoder(), dec = new TextDecoder();
-const b64 = (u8) => { let s = ""; for (const x of u8) s += String.fromCharCode(x); return btoa(s); };
-const key = async (pw, salt) => crypto.subtle.deriveKey(
-  { name: "PBKDF2", salt, iterations: 600000, hash: "SHA-256" },
-  await crypto.subtle.importKey("raw", enc.encode(pw), "PBKDF2", false, ["deriveKey"]),
-  { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
-(blob ? $("door") : $("setup")).hidden = false;
-if (!crypto.subtle) (blob ? $("msg2") : $("msg1")).textContent = "This needs https (or localhost) to work.";
+<body class="admin">
+<canvas id="bg" aria-hidden="true"></canvas>
+<header>
+  <a class="brand" href="../../index.html"><img src="../../assets/avatar.webp" alt="" width="44" height="44">Panel</a>
+  <div class="who">
+    <span id="who" class="hint">Belum tersambung</span>
+    <button id="logout" class="btn small ghost" type="button" hidden>Keluar</button>
+  </div>
+</header>
+<main>
+  <p id="boot" class="status">Memuat…</p>
 
-$("lock").onsubmit = async (e) => {
-  e.preventDefault();
-  try {
-    const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
-    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await key($("pw").value, salt), enc.encode($("txt").value)));
-    const doc = new DOMParser().parseFromString(await (await fetch(location.pathname)).text(), "text/html");
-    doc.querySelector('meta[name="blob"]').content = b64(new Uint8Array([...salt, ...iv, ...ct]));
-    const a = Object.assign(document.createElement("a"), { download: "index.html",
-      href: URL.createObjectURL(new Blob(["<!doctype html>\n" + doc.documentElement.outerHTML], { type: "text/html" })) });
-    a.click();
-    $("msg1").textContent = "Done. Replace serverupload/udiot/index.html with the downloaded file and deploy.";
-  } catch (err) { $("msg1").textContent = "Couldn't lock it: open this page from your hosted site (https), not from a file."; }
-};
-$("open").onsubmit = async (e) => {
-  e.preventDefault();
-  try {
-    const d = Uint8Array.from(atob(blob), (ch) => ch.charCodeAt(0));
-    $("body").textContent = dec.decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: d.slice(16, 28) }, await key($("pw2").value, d.slice(0, 16)), d.slice(28)));
-    $("door").hidden = true; $("inside").hidden = false;
-  } catch (err) { $("msg2").textContent = "That's not it."; }
-};
-</script>
+  <section id="login" class="card" hidden>
+    <h2>Masuk ke panel</h2>
+    <p>Panel ini menyimpan perubahan langsung ke repo GitHub kamu. Kamu butuh <b>token GitHub</b> yang cuma bisa menulis ke repo ini.</p>
+    <details>
+      <summary>Cara bikin token (sekali doang)</summary>
+      <ol class="steps">
+        <li>Buka <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a>.</li>
+        <li>Token name: <code>aishu-portof-admin</code>. Expiration: sesukamu (misal 1 tahun).</li>
+        <li>Repository access → <b>Only select repositories</b> → pilih <b>aishu-portof</b>.</li>
+        <li>Permissions → Repository permissions → <b>Contents: Read and write</b>. (Metadata otomatis Read.)</li>
+        <li>Generate token, copy, tempel di bawah.</li>
+      </ol>
+      <p class="hint">Token cuma disimpan di browser ini. Jangan share ke siapa-siapa.</p>
+    </details>
+    <form id="login-form">
+      <label for="token">GitHub token</label>
+      <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_..." required>
+      <label class="check"><input id="remember" type="checkbox" checked> Ingat di perangkat ini</label>
+      <button class="btn" type="submit">Sambungkan</button>
+      <p id="login-status" class="status" role="status"></p>
+    </form>
+    <div class="row-actions">
+      <button id="reset-repo" class="btn small ghost" type="button">Reset setelan repo</button>
+    </div>
+    <p class="hint">Kalau repo/branch pernah diubah dan panel nggak bisa connect, tekan Reset.</p>
+  </section>
+
+  <section id="app" hidden>
+    <div id="draft-bar" class="draft-bar" hidden>
+      <span>Draft lokal dari <b id="draft-time"></b> belum disimpan.</span>
+      <button id="draft-restore" class="btn small" type="button">Pulihkan</button>
+      <button id="draft-discard" class="btn small ghost" type="button">Buang</button>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Bagian panel">
+      <button class="tab" role="tab" data-tab="content" aria-selected="true">Teks</button>
+      <button class="tab" role="tab" data-tab="servers" aria-selected="false">Server</button>
+      <button class="tab" role="tab" data-tab="messages" aria-selected="false">Pesan</button>
+      <button class="tab" role="tab" data-tab="settings" aria-selected="false">Setelan</button>
+      <button class="tab" role="tab" data-tab="help" aria-selected="false">Bantuan</button>
+    </div>
+
+    <div id="tab-content" class="panel" role="tabpanel">
+      <section class="card">
+        <h2>Brand &amp; footer</h2>
+        <div class="fields">
+          <div class="field">
+            <label for="brand-name">Nama brand</label>
+            <input id="brand-name" data-path="brand.name" spellcheck="false">
+          </div>
+          <div class="field">
+            <label for="brand-avatar">Avatar (path gambar)</label>
+            <div class="img-row">
+              <input id="brand-avatar" data-path="brand.avatar" spellcheck="false">
+              <button class="btn small ghost" type="button" data-upload="brand.avatar" data-square="true" data-max="512">Upload</button>
+              <img class="preview round" data-preview="brand.avatar" alt="">
+            </div>
+            <p class="hint">PNG/JPG/WebP. Otomatis dipotong kotak dan diperkecil.</p>
+          </div>
+          <div class="field">
+            <label for="footer-text">Teks footer</label>
+            <input id="footer-text" data-path="footer">
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Home</h2>
+        <div class="fields">
+          <div class="field">
+            <label for="home-greeting">Sapaan</label>
+            <input id="home-greeting" data-path="home.hero.greeting">
+          </div>
+          <div class="field">
+            <label for="home-name">Nama di hero</label>
+            <input id="home-name" data-path="home.hero.name">
+          </div>
+        </div>
+        <div class="field">
+          <label for="home-intro">Intro</label>
+          <textarea id="home-intro" data-path="home.hero.intro" rows="3"></textarea>
+        </div>
+        <h3>Tombol</h3>
+        <div class="fields">
+          <div class="field">
+            <label for="home-cta1-label">Tombol 1 · teks</label>
+            <input id="home-cta1-label" data-path="home.hero.cta1.label">
+          </div>
+          <div class="field">
+            <label for="home-cta1-href">Tombol 1 · link</label>
+            <input id="home-cta1-href" data-path="home.hero.cta1.href" spellcheck="false">
+          </div>
+          <div class="field">
+            <label for="home-cta2-label">Tombol 2 · teks</label>
+            <input id="home-cta2-label" data-path="home.hero.cta2.label">
+          </div>
+          <div class="field">
+            <label for="home-cta2-href">Tombol 2 · link</label>
+            <input id="home-cta2-href" data-path="home.hero.cta2.href" spellcheck="false">
+          </div>
+        </div>
+        <h3>Kartu di bawah hero</h3>
+        <div id="home-cards-editor" class="rows"></div>
+        <button class="btn small" type="button" data-add="home.cards">+ Tambah kartu</button>
+      </section>
+
+      <section class="card">
+        <h2>About</h2>
+        <div class="field">
+          <label for="about-title">Judul</label>
+          <input id="about-title" data-path="about.introTitle">
+        </div>
+        <div class="field">
+          <label for="about-paragraphs">Paragraf pembuka (pisahkan dengan 1 baris kosong)</label>
+          <textarea id="about-paragraphs" data-path="about.paragraphs" data-lines="true" rows="7"></textarea>
+        </div>
+        <hr class="divider">
+        <h3>I code in</h3>
+        <div class="field">
+          <label for="skills-title">Judul</label>
+          <input id="skills-title" data-path="about.skills.title">
+        </div>
+        <div id="skills-editor" class="rows"></div>
+        <button class="btn small" type="button" data-add="about.skills.items">+ Tambah skill</button>
+        <hr class="divider">
+        <h3>I speak</h3>
+        <div class="field">
+          <label for="languages-title">Judul</label>
+          <input id="languages-title" data-path="about.languages.title">
+        </div>
+        <div id="languages-editor" class="rows"></div>
+        <button class="btn small" type="button" data-add="about.languages.items">+ Tambah bahasa</button>
+        <hr class="divider">
+        <h3>My journey</h3>
+        <div class="fields">
+          <div class="field">
+            <label for="journey-title">Judul</label>
+            <input id="journey-title" data-path="about.journey.title">
+          </div>
+          <div class="field">
+            <label for="journey-intro">Intro</label>
+            <input id="journey-intro" data-path="about.journey.intro">
+          </div>
+        </div>
+        <div id="journey-editor" class="rows"></div>
+        <button class="btn small" type="button" data-add="about.journey.items">+ Tambah pengalaman</button>
+      </section>
+
+      <section class="card">
+        <h2>Halaman Servers · kartu kontak</h2>
+        <div class="field">
+          <label for="contact-title">Judul</label>
+          <input id="contact-title" data-path="servers.contact.title">
+        </div>
+        <div class="field">
+          <label for="contact-text">Teks</label>
+          <textarea id="contact-text" data-path="servers.contact.text" rows="3"></textarea>
+        </div>
+        <div class="fields">
+          <div class="field">
+            <label for="contact-button">Teks tombol</label>
+            <input id="contact-button" data-path="servers.contact.button">
+          </div>
+          <div class="field">
+            <label for="contact-discord">Link Discord</label>
+            <input id="contact-discord" data-path="servers.contact.discord" spellcheck="false">
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Form pesan</h2>
+        <div class="field">
+          <label for="msg-title">Judul</label>
+          <input id="msg-title" data-path="message.title">
+        </div>
+        <div class="field">
+          <label for="msg-text-field">Teks</label>
+          <textarea id="msg-text-field" data-path="message.text" rows="3"></textarea>
+        </div>
+        <div class="fields">
+          <div class="field">
+            <label for="msg-button">Teks tombol</label>
+            <input id="msg-button" data-path="message.button">
+          </div>
+          <div class="field">
+            <label for="msg-discord-label">Teks link Discord</label>
+            <input id="msg-discord-label" data-path="message.discordLabel">
+          </div>
+          <div class="field">
+            <label for="msg-success">Pesan sukses</label>
+            <input id="msg-success" data-path="message.success">
+          </div>
+          <div class="field">
+            <label for="msg-error">Pesan gagal</label>
+            <input id="msg-error" data-path="message.error">
+          </div>
+        </div>
+      </section>
+
+      <details class="card">
+        <summary>Judul &amp; deskripsi halaman (SEO / share)</summary>
+        <div class="fields">
+          <div class="field">
+            <label for="seo-home-title">Home · judul</label>
+            <input id="seo-home-title" data-path="seo.home.title">
+          </div>
+          <div class="field">
+            <label for="seo-home-desc">Home · deskripsi</label>
+            <input id="seo-home-desc" data-path="seo.home.description">
+          </div>
+          <div class="field">
+            <label for="seo-about-title">About · judul</label>
+            <input id="seo-about-title" data-path="seo.about.title">
+          </div>
+          <div class="field">
+            <label for="seo-about-desc">About · deskripsi</label>
+            <input id="seo-about-desc" data-path="seo.about.description">
+          </div>
+          <div class="field">
+            <label for="seo-servers-title">Servers · judul</label>
+            <input id="seo-servers-title" data-path="seo.servers.title">
+          </div>
+          <div class="field">
+            <label for="seo-servers-desc">Servers · deskripsi</label>
+            <input id="seo-servers-desc" data-path="seo.servers.description">
+          </div>
+        </div>
+        <div class="field">
+          <label for="og-image">Gambar share (OG, 1200×630)</label>
+          <div class="img-row">
+            <input id="og-image" data-path="brand.ogImage" spellcheck="false">
+            <button class="btn small ghost" type="button" data-upload="brand.ogImage" data-ratio="1.9047619" data-max="1200">Upload</button>
+            <img class="preview" data-preview="brand.ogImage" alt="">
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div id="tab-servers" class="panel" role="tabpanel" hidden>
+      <section class="card">
+        <h2>Daftar server</h2>
+        <p class="hint">Urutan di sini = urutan di halaman Servers. Matikan "Tampilkan" buat menyembunyikan tanpa menghapus.</p>
+        <div class="field">
+          <label for="servers-join">Teks ajakan di kartu server</label>
+          <input id="servers-join" data-path="servers.joinLabel">
+        </div>
+        <div id="servers-editor" class="rows"></div>
+        <button class="btn small" type="button" data-add="servers.items">+ Tambah server</button>
+      </section>
+    </div>
+
+    <div id="tab-messages" class="panel" role="tabpanel" hidden>
+      <section class="card">
+        <h2>Pesan dari pengunjung</h2>
+        <p>Pesan dari form di halaman Servers dikirim ke channel Discord lewat webhook. Panel ini nggak menyimpan isi pesan — baca di Discord.</p>
+        <p id="hook-status" class="status">Mengecek…</p>
+        <div class="row-actions">
+          <button id="check-hook" class="btn small ghost" type="button">Cek lagi</button>
+          <button id="test-hook" class="btn small" type="button">Kirim pesan tes</button>
+        </div>
+        <p class="hint">Batas: 1 pesan per menit per pengunjung. Webhook disimpan di environment variable <code>DISCORD_WEBHOOK_URL</code>, bukan di kode.</p>
+      </section>
+      <section class="card">
+        <h2>Cara ganti channel</h2>
+        <ol class="steps">
+          <li>Discord → channel tujuan → Edit Channel → Integrations → Webhooks → New Webhook → Copy Webhook URL.</li>
+          <li>Netlify: Site settings → Environment variables → tambah <code>DISCORD_WEBHOOK_URL</code>. Vercel: Project → Settings → Environment Variables.</li>
+          <li>Deploy ulang (Netlify: Deploys → Trigger deploy; Vercel: Deployments → Redeploy).</li>
+        </ol>
+        <p class="hint">Kalau URL webhook pernah di-share, regenerate di Discord (Webhook → Edit → Regenerate) lalu update env var-nya.</p>
+      </section>
+    </div>
+
+    <div id="tab-settings" class="panel" role="tabpanel" hidden>
+      <section class="card">
+        <h2>Repo GitHub</h2>
+        <div class="fields">
+          <div class="field">
+            <label for="repo-owner">Owner</label>
+            <input id="repo-owner" spellcheck="false">
+          </div>
+          <div class="field">
+            <label for="repo-name">Repo</label>
+            <input id="repo-name" spellcheck="false">
+          </div>
+          <div class="field">
+            <label for="repo-branch">Branch</label>
+            <input id="repo-branch" spellcheck="false">
+          </div>
+        </div>
+        <div class="row-actions">
+          <button id="save-repo" class="btn small" type="button">Simpan setelan</button>
+          <button id="reload" class="btn small ghost" type="button">Muat ulang dari GitHub</button>
+        </div>
+        <p class="hint">Default: AishuT3nkai / aishu-portof / main. Setelan disimpan di browser ini.</p>
+      </section>
+      <section class="card">
+        <h2>Backup</h2>
+        <p class="hint">Simpan salinan site.json ke HP, atau pulihkan dari file.</p>
+        <div class="row-actions">
+          <button id="download" class="btn small ghost" type="button">Unduh site.json</button>
+          <label class="btn small ghost" for="import-file">Impor site.json</label>
+          <input id="import-file" type="file" accept="application/json,.json" hidden>
+        </div>
+      </section>
+      <section class="card">
+        <h2>Akun</h2>
+        <p>Masuk sebagai <b id="who2">-</b>.</p>
+        <button id="logout2" class="btn small danger" type="button">Keluar &amp; hapus token</button>
+      </section>
+    </div>
+
+    <div id="tab-help" class="panel" role="tabpanel" hidden>
+      <section class="card">
+        <h2>Bantuan</h2>
+        <h3>Token GitHub</h3>
+        <ol class="steps">
+          <li>Buka <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a>.</li>
+          <li>Pilih repository <b>aishu-portof</b> saja.</li>
+          <li>Repository permissions → <b>Contents: Read and write</b>.</li>
+          <li>Generate, copy, lalu masukkan di halaman login.</li>
+        </ol>
+        <p class="hint">Token cuma disimpan di browser ini (localStorage/sessionStorage). Kalau hilang atau expired, bikin token baru.</p>
+        <h3>Kalau ada error</h3>
+        <ul class="list">
+          <li><b>401</b> <span>Token salah/expired. Bikin token baru.</span></li>
+          <li><b>403</b> <span>Token nggak punya izin tulis. Set Contents ke Read and write.</span></li>
+          <li><b>404</b> <span>Repo/branch salah, atau token nggak punya akses.</span></li>
+          <li><b>409</b> <span>Ada perubahan lain. Tekan Simpan lagi.</span></li>
+          <li><b>429</b> <span>Kebanyakan pesan. Tunggu 1 menit.</span></li>
+        </ul>
+        <h3>Pesan nggak masuk Discord</h3>
+        <ul class="list">
+          <li><b>Cek env var</b> <span>Pastikan <code>DISCORD_WEBHOOK_URL</code> ada di Netlify/Vercel, lalu redeploy.</span></li>
+          <li><b>Cek fungsi</b> <span>Buka tab Pesan → "Cek lagi". Kalau merah, fungsi belum aktif.</span></li>
+          <li><b>Webhook mati</b> <span>Regenerate webhook di Discord, update env var.</span></li>
+        </ul>
+        <h3>Deploy</h3>
+        <p>Setiap Simpan = 1 commit ke GitHub. Netlify/Vercel otomatis deploy dalam ~30–60 detik. Kalau situs belum berubah, tunggu deploy selesai.</p>
+      </section>
+    </div>
+  </section>
+</main>
+<footer>Panel Aishu · <a href="../../index.html">Lihat situs</a> · <a href="https://github.com/AishuT3nkai/aishu-portof" target="_blank" rel="noopener">Repo</a></footer>
+
+<div id="savebar" class="savebar" hidden>
+  <div class="savebar-inner">
+    <span id="save-state" class="status">Siap</span>
+    <div class="save-actions">
+      <label class="check"><input id="autosave" type="checkbox" checked> Auto-save</label>
+      <button id="save" class="btn" type="button">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<input id="file-input" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+
+<script src="../../js/bg.js" defer></script>
+<script src="admin.js" defer></script>
 </body>
 </html>

@@ -42,5 +42,16 @@ a.card:hover{transform:translateY(-4px) rotate(0)}
 footer{padding-block:1rem 2rem;text-align:center;font-weight:600}
 input,textarea{width:100%;margin:.3rem 0 .8rem;padding:.7rem .9rem;border:3px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);font:inherit}
 label{font-weight:700}
+button{font:inherit;color:inherit}
+.btn{cursor:pointer}
+.hint{font-size:.9rem;font-weight:500;opacity:.85;margin:.35rem 0 0}
+.hint a{font-weight:700;opacity:1}
+.status{margin:.7rem 0 0;font-weight:700;min-height:1.4em}
+.status.ok{color:#116b3f}
+.status.err{color:#a1283b}
+.status.warn{color:#8a5a00}
+.hp{position:absolute!important;left:-9999px!important;width:1px!important;height:1px!important;overflow:hidden!important}
+.empty{padding:1rem;border:2px dashed rgba(43,34,80,.35);border-radius:14px}
+#msg-form button[disabled]{opacity:.6;cursor:not-allowed;transform:none;box-shadow:3px 3px 0 var(--ink)}
 @media (max-width:40rem){.hero{grid-template-columns:1fr;justify-items:start}.tl,.tr{transform:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}

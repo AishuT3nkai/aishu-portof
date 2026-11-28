@@ -1,0 +1,26 @@
+# Netlify: the repo root is the site. No build step.
+[build]
+  publish = "."
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+  included_files = ["lib/**"]
+
+# One URL for the form on both Netlify and Vercel.
+[[redirects]]
+  from = "/api/message"
+  to = "/.netlify/functions/message"
+  status = 200
+  force = true
+
+[[headers]]
+  for = "/serverupload/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"

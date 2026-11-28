@@ -13,27 +13,49 @@
 <link rel="stylesheet" href="../css/fonts.css">
 <link rel="stylesheet" href="../css/site.css">
 </head>
-<body>
+<body data-page="servers">
 <canvas id="bg" aria-hidden="true"></canvas>
 <a class="skip" href="#main">Skip to content</a>
 <header>
-  <a class="brand" href="../index.html"><img src="../assets/avatar.webp" alt="" width="44" height="44">Aishu Tanaki</a>
-  <nav aria-label="Pages"><a href="../index.html">Home</a><a href="../about/index.html">About me</a><a href="../servers/index.html" aria-current="page">Servers</a></nav>
+  <a class="brand" href="../index.html"><img src="../assets/avatar.webp" alt="" width="44" height="44" data-img="brand.avatar"><span data-text="brand.name">Aishu Tanaki</span></a>
+  <nav aria-label="Pages"><a href="../index.html">Home</a><a href="../about/index.html">About me</a><a href="../servers/index.html" aria-current="page">Servers</a><a href="#message">Message</a></nav>
 </header>
 <main id="main">
-<div class="grid">
+<div class="grid" id="server-list" data-render="servers">
   <a class="card tl" href="https://discord.gg/W8ZvuqHXSt" target="_blank" rel="noopener"><img class="badge" src="../assets/guild-studio-64.webp" alt="" width="64" height="64"><h2>Aishu Studio</h2>
     <p>My project server. Where bot builds and site work get planned. Founded November 2026.</p><span class="go">Join the server &rarr;</span></a>
   <a class="card tr" href="https://discord.gg/tb8ExDW9Qe" target="_blank" rel="noopener"><img class="badge" src="../assets/guild-playground-64.webp" alt="" width="64" height="64"><h2>Aishu Playground</h2>
     <p>A social community where we talk and play together. Started August 2026.</p><span class="go">Join the server &rarr;</span></a>
 </div>
 <section class="card tl">
-  <h2>Want a bot or a site?</h2>
-  <p>Join Aishu Playground and send me a message. Tell me what you need and what it should do, and I'll tell you what's possible.</p>
-  <a class="btn" href="https://discord.gg/tb8ExDW9Qe" target="_blank" rel="noopener">Message me on Discord</a>
+  <h2 data-text="servers.contact.title">Want a bot or a site?</h2>
+  <p data-text="servers.contact.text">Join Aishu Playground and send me a message. Tell me what you need and what it should do, and I'll tell you what's possible.</p>
+  <a class="btn" href="https://discord.gg/tb8ExDW9Qe" target="_blank" rel="noopener" data-text="servers.contact.button" data-href="servers.contact.discord">Message me on Discord</a>
+</section>
+<section class="card tr" id="message">
+  <h2 data-text="message.title">Send me a message</h2>
+  <p data-text="message.text">Not on Discord, or prefer to write it here? Leave a message and I'll get it. One message per minute, please.</p>
+  <form id="msg-form" novalidate>
+    <label for="msg-name">Your name <span class="hint">(optional)</span></label>
+    <input id="msg-name" name="name" type="text" maxlength="80" autocomplete="name" placeholder="Anonymous">
+    <label for="msg-text">Message</label>
+    <textarea id="msg-text" name="message" rows="5" maxlength="1500" required placeholder="What do you need?"></textarea>
+    <div class="hp" aria-hidden="true">
+      <label for="msg-web">Website</label>
+      <input id="msg-web" name="website" type="text" tabindex="-1" autocomplete="off">
+    </div>
+    <button class="btn" type="submit" data-text="message.button">Send message</button>
+    <p id="msg-status" class="status" role="status" aria-live="polite"></p>
+    <p class="hint"><a id="msg-discord" href="https://discord.gg/tb8ExDW9Qe" target="_blank" rel="noopener" data-text="message.discordLabel" data-href="servers.contact.discord">Or message me on Discord</a></p>
+    <span id="msg-success" data-text="message.success" hidden>Sent! Thanks, I'll read it soon.</span>
+    <span id="msg-error" data-text="message.error" hidden>Couldn't send it. Try again in a moment, or message me on Discord.</span>
+    <noscript><p>JavaScript is off. <a href="https://discord.gg/tb8ExDW9Qe">Message me on Discord instead</a>.</p></noscript>
+  </form>
 </section>
 </main>
-<footer>Made by hand by Aishu, 2026. <span class="spark"></span></footer>
+<footer><span data-text="footer">Made by hand by Aishu, 2026.</span> <span class="spark"></span></footer>
+<script src="../js/content.js" defer></script>
+<script src="../js/message.js" defer></script>
 <script src="../js/bg.js" defer></script>
 </body>
 </html>
