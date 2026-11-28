@@ -373,11 +373,15 @@
       const result = await putFile("data/site.json", sent + "\n", "content: update from admin panel");
       state.saved = sent;
       state.dirty = JSON.stringify(state.data, null, 2) !== state.saved;
-      if (!state.dirty) LS.del(draftKey());
+      if (!state.dirty) {
+        clearTimeout(state.timer);
+        LS.del(draftKey());
+      } else if (state.autosave) {
+        scheduleSave();
+      }
       const sha = result && result.commit && result.commit.sha ? " · commit " + result.commit.sha.slice(0, 7) : "";
       if (state.dirty) {
         toast("Tersimpan" + sha + ". Ada perubahan baru" + (state.autosave ? ", auto-save menyusul." : " yang belum disimpan."), "ok");
-        if (state.autosave) scheduleSave();
       } else {
         toast("Tersimpan" + sha + ". Situs update ~30–60 detik.", "ok");
       }
@@ -389,7 +393,7 @@
       updateSaveState();
       if (state.queued) {
         state.queued = false;
-        save();
+        if (state.dirty) save();
       }
     }
   }
@@ -790,6 +794,20 @@
           if (head) {
             const index = Number(target.dataset.index);
             head.textContent = "#" + (index + 1) + (item[cfg.titleKey] ? " · " + item[cfg.titleKey] : "");
+          }
+          const field = cfg.fields.find((f) => f.key === target.dataset.key);
+          if (field && field.type === "image") {
+            const img = row.querySelector('[data-row-preview="' + target.dataset.list + ":" + target.dataset.index + ":" + target.dataset.key + '"]');
+            if (img) {
+              const src = assetUrl(target.value);
+              if (src) {
+                img.src = src;
+                img.classList.add("on");
+              } else {
+                img.removeAttribute("src");
+                img.classList.remove("on");
+              }
+            }
           }
         }
         markDirty();
