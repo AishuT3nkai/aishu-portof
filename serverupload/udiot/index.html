@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="blob" content="">
+<title>Private room</title>
+<link rel="stylesheet" href="../../css/fonts.css">
+<link rel="stylesheet" href="../../css/site.css">
+</head>
+<body>
+<main id="main" style="padding-top:3rem">
+  <!-- Not locked yet: this is what the page looks like until you run the lock step below. -->
+  <section class="card tl" id="setup" hidden>
+    <h2>Not locked yet</h2>
+    <p><b>Anyone can open this page until you lock it.</b> Pick a passphrase only you know, write what goes inside, and download the locked page. Then replace this file with it and deploy again.</p>
+    <form id="lock">
+      <label for="pw">Passphrase (12+ characters, never stored anywhere)</label>
+      <input id="pw" type="password" autocomplete="new-password" minlength="12" required>
+      <label for="txt">What goes inside (plain text)</label>
+      <textarea id="txt" rows="6" maxlength="20000" required></textarea>
+      <button class="btn" type="submit">Make the locked page</button>
+      <p id="msg1" role="status"></p>
+    </form>
+  </section>
+  <section class="card tr" id="door" hidden>
+    <h2>Private room <span class="spark"></span></h2>
+    <p>This room is only for Aishu.</p>
+    <form id="open">
+      <label for="pw2">Passphrase</label>
+      <input id="pw2" type="password" autocomplete="current-password" required>
+      <button class="btn" type="submit">Open</button>
+      <p id="msg2" role="status"></p>
+    </form>
+  </section>
+  <section class="card tl" id="inside" hidden><h2>Welcome back!</h2><div id="body" style="white-space:pre-wrap"></div></section>
+</main>
+<script>
+/* The content is AES-256-GCM encrypted in this file (key from the passphrase via PBKDF2-SHA256, 600k rounds).
+   The passphrase is never in the code. Static hosting has no login, so this is a locked box, not an account:
+   someone can still try passwords offline, which is why the passphrase must be long. */
+const $ = (id) => document.getElementById(id);
+const blob = document.querySelector('meta[name="blob"]').content;
+const enc = new TextEncoder(), dec = new TextDecoder();
+const b64 = (u8) => { let s = ""; for (const x of u8) s += String.fromCharCode(x); return btoa(s); };
+const key = async (pw, salt) => crypto.subtle.deriveKey(
+  { name: "PBKDF2", salt, iterations: 600000, hash: "SHA-256" },
+  await crypto.subtle.importKey("raw", enc.encode(pw), "PBKDF2", false, ["deriveKey"]),
+  { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+(blob ? $("door") : $("setup")).hidden = false;
+if (!crypto.subtle) (blob ? $("msg2") : $("msg1")).textContent = "This needs https (or localhost) to work.";
+
+$("lock").onsubmit = async (e) => {
+  e.preventDefault();
+  try {
+    const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await key($("pw").value, salt), enc.encode($("txt").value)));
+    const doc = new DOMParser().parseFromString(await (await fetch(location.pathname)).text(), "text/html");
+    doc.querySelector('meta[name="blob"]').content = b64(new Uint8Array([...salt, ...iv, ...ct]));
+    const a = Object.assign(document.createElement("a"), { download: "index.html",
+      href: URL.createObjectURL(new Blob(["<!doctype html>\n" + doc.documentElement.outerHTML], { type: "text/html" })) });
+    a.click();
+    $("msg1").textContent = "Done. Replace serverupload/udiot/index.html with the downloaded file and deploy.";
+  } catch (err) { $("msg1").textContent = "Couldn't lock it: open this page from your hosted site (https), not from a file."; }
+};
+$("open").onsubmit = async (e) => {
+  e.preventDefault();
+  try {
+    const d = Uint8Array.from(atob(blob), (ch) => ch.charCodeAt(0));
+    $("body").textContent = dec.decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: d.slice(16, 28) }, await key($("pw2").value, d.slice(0, 16)), d.slice(28)));
+    $("door").hidden = true; $("inside").hidden = false;
+  } catch (err) { $("msg2").textContent = "That's not it."; }
+};
+</script>
+</body>
+</html>
